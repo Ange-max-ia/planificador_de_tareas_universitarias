@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Planificador de Tareas Universitarias</title>
+    
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: #f5f6fa;
+            color: #2c3e50;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            padding: 12px;
+        }
+
+        header {
+            background-color: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 18px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            font-size: 1.3rem;
+        }
+
+        main {
+            flex: 1;
+            width: 100%;
+            max-width: 480px;
+            margin: 0 auto;
+        }
+
+        section {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            margin-bottom: 12px;
+        }
+
+        h2 {
+            font-size: 1rem;
+            color: #34495e;
+            margin-bottom: 10px;
+            border-left: 4px solid #27ae60;
+            padding-left: 6px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        input[type="text"], select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #dcdde1;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        input[type="text"]:focus, select:focus {
+            border-color: #27ae60;
+        }
+
+        button {
+            background-color: #27ae60;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            touch-action: manipulation;
+        }
+
+        button:active {
+            background-color: #218c53;
+        }
+
+        .counters {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .counter-box {
+            background: #ebf5fb;
+            padding: 10px;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: #2980b9;
+            border-bottom: 3px solid #2980b9;
+        }
+
+        .counter-box.pending {
+            background: #fef9e7;
+            color: #d35400;
+            border-bottom: 3px solid #e67e22;
+        }
+
+        .search-group {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .search-group button {
+            width: auto;
+            background-color: #34495e;
+            padding: 0 15px;
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        .tarea-card {
+            background: #f8f9fa;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            border-left: 5px solid #bdc3c7;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            position: relative;
+        }
+
+        .tarea-card.entregada {
+            border-left-color: #27ae60;
+        }
+
+        .tarea-card.pendiente {
+            border-left-color: #e67e22;
+        }
+
+        .tarea-card p {
+            font-size: 0.9rem;
+            margin-bottom: 3px;
+        }
+
+        .tarea-card .title {
+            font-weight: bold;
+            font-size: 0.95rem;
+            color: #2c3e50;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: white;
+        }
+
+        .badge.pendiente { background-color: #e67e22; }
+        .badge.entregada { background-color: #27ae60; }
+
+        .delete-btn {
+            background-color: #e74c3c;
+            padding: 5px 10px;
+            font-size: 0.8rem;
+            border-radius: 4px;
+            width: auto;
+            position: absolute;
+            right: 12px;
+            top: 12px;
+        }
+
+        .delete-btn:active {
+            background-color: #c0392b;
+        }
+
+        footer {
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 0.8rem;
+            padding: 10px 0;
+            margin-top: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>📋 Planificador Universitario</h1>
+    </header>
+
+    <main>
+        <div class="counters">
+            <div class="counter-box pending">Pendientes: <span id="numPendientes">0</span></div>
+            <div class="counter-box">Entregadas: <span id="numEntregadas">0</span></div>
+        </div>
+
+        <section>
+            <h2>Agregar Tarea</h2>
+            <div class="form-group">
+                <input type="text" id="nombre" placeholder="Nombre de la tarea" required>
+                <input type="text" id="asignatura" placeholder="Asignatura" required>
+                <input type="text" id="fecha" placeholder="Fecha de entrega" required>
+                <select id="estado">
+                    <option value="Pendiente">Pendiente</option>
+                    <option value="Entregada">Entregada</option>
+                </select>
+                <button id="btnAgregar">Guardar Tarea</button>
+            </div>
+        </section>
+
+        <section>
+            <h2>Buscar por Asignatura</h2>
+            <div class="search-group">
+                <input type="text" id="inputBuscar" placeholder="Ej. Sistemas">
+                <button id="btnBuscar">Buscar</button>
+            </div>
+        </section>
+
+        <section>
+            <h2>Mis Tareas Guardadas</h2>
+            <ul id="listaTareas">
+                </ul>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 - Proyecto de Sistemas - UNAN-León</p>
+    </footer>
+
+    <script>
+        // Arreglo global de tareas enlazado al almacenamiento local
+        let tareas = JSON.parse(localStorage.getItem('tareas')) || [];
+
+        const listaTareas = document.getElementById('listaTareas');
+        const numPendientes = document.getElementById('numPendientes');
+        const numEntregadas = document.getElementById('numEntregadas');
+
+        // Función para renderizar y contar tareas (Mismo comportamiento que tus bucles for)
+        function renderizarTareas(tareasAMostrar = tareas) {
+            listaTareas.innerHTML = "";
+            let pendientes = 0;
+            let entregadas = 0;
+
+            tareasAMostrar.forEach((tarea, indice) => {
+                if (tarea.estado.toLowerCase() === 'pendiente') pendientes++;
+                if (tarea.estado.toLowerCase() === 'entregada') entregadas++;
+
+                const li = document.createElement('li');
+                li.className = `tarea-card ${tarea.estado.toLowerCase()}`;
+                
+                li.innerHTML = `
+                    <p class="title">${tarea.nombre}</p>
+                    <p><strong>Asignatura:</strong> ${tarea.asignatura}</p>
+                    <p><strong>Fecha:</strong> ${tarea.fecha}</p>
+                    <span class="badge ${tarea.estado.toLowerCase()}">${tarea.estado}</span>
+                    <button class="delete-btn" onclick="eliminarTarea(${indice})">X</button>
+                `;
+                listaTareas.appendChild(li);
+            });
+
+            if (tareasAMostrar === tareas) {
+                numPendientes.textContent = pendientes;
+                numEntregadas.textContent = entregadas;
+            }
+        }
+
+        // Lógica para capturar y agregar una nueva tarea (Validaciones while de control)
+        document.getElementById('btnAgregar').addEventListener('click', () => {
+            const nombre = document.getElementById('nombre').value.trim();
+            const asignatura = document.getElementById('asignatura').value.trim();
+            const fecha = document.getElementById('fecha').value.trim();
+            const estado = document.getElementById('estado').value;
+
+            if (nombre === "" || asignatura === "" || fecha === "") {
+                alert("Por favor, rellene todos los campos requeridos.");
+                return;
+            }
+
+            const nuevaTarea = { nombre, asignatura, fecha, estado };
+            tareas.push(nuevaTarea);
+
+            // Reemplazo de archivo.write() usando el LocalStorage del navegador
+            localStorage.setItem('tareas', JSON.stringify(tareas));
+            
+            document.getElementById('nombre').value = "";
+            document.getElementById('asignatura').value = "";
+            document.getElementById('fecha').value = "";
+            
+            renderizarTareas();
+            alert("Tarea agregada correctamente.");
+        });
+
+        // Lógica para filtrar por Asignatura
+        document.getElementById('btnBuscar').addEventListener('click', () => {
+            const buscarTexto = document.getElementById('inputBuscar').value.trim().toLowerCase();
+            
+            if (buscarTexto === "") {
+                renderizarTareas();
+                return;
+            }
+
+            const filtradas = tareas.filter(t => t.asignatura.toLowerCase() === buscarTexto);
+            
+            if (filtradas.length === 0) {
+                alert("No se encontraron tareas para esa asignatura.");
+            }
+            renderizarTareas(filtradas);
+        });
+
+        // Eliminar tarea de la lista de pendientes de forma interactiva
+        function eliminarTarea(indice) {
+            tareas.splice(indice, 1);
+            localStorage.setItem('tareas', JSON.stringify(tareas));
+            renderizarTareas();
+        }
+
+        renderizarTareas();
+    </script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log("Planificador de Tareas Universitarias sincronizado con éxito.");
+        });
+    </script>
+</body>
+</html>
